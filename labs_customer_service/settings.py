@@ -139,4 +139,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
 
-
+# Override Local Setting
+try:
+    if os.environ.get('DJANGO_DEVELOPMENT'):
+        from labs_customer_service.local_settings import *
+except ModuleNotFoundError:
+    pass
