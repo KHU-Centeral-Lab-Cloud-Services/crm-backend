@@ -1,0 +1,276 @@
+/* =========================
+   Base RTL Setup
+========================= */
+html[dir="rtl"] body {
+    font-family: Vazirmatn, sans-serif;
+    direction: rtl;
+    text-align: right;
+}
+
+body {
+    text-align: start;
+}
+
+/* =========================
+   Float Utilities
+========================= */
+html[dir="rtl"] .float-left,
+html[dir="rtl"] .top-left,
+html[dir="rtl"] .header-left {
+    float: right !important;
+}
+
+html[dir="rtl"] .float-right,
+html[dir="rtl"] .top-right {
+    float: left !important;
+}
+
+/* =========================
+   Text Alignment
+========================= */
+html[dir="rtl"] .text-left {
+    text-align: right !important;
+}
+
+html[dir="rtl"] .text-right {
+    text-align: left !important;
+}
+
+/* =========================
+   Margin Utilities
+========================= */
+html[dir="rtl"] .ml-auto {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+html[dir="rtl"] .mr-auto {
+    margin-right: 0 !important;
+    margin-left: auto !important;
+}
+
+html[dir="rtl"] .ml-4 {
+    margin-left: 0 !important;
+    margin-right: 1.5rem !important;
+}
+
+html[dir="rtl"] .mr-4 {
+    margin-right: 0 !important;
+    margin-left: 1.5rem !important;
+}
+
+html[dir="rtl"] .mr-sm-2 {
+    margin-right: 0 !important;
+    margin-left: .5rem !important;
+}
+
+/* =========================
+   Panel Layout
+========================= */
+html[dir="rtl"] .left-panel {
+    right: 0;
+    left: auto;
+}
+
+html[dir="rtl"] .right-panel {
+    margin-right: 280px;
+    margin-left: 0;
+}
+
+html[dir="rtl"] .left-panel.open-menu + .right-panel {
+    margin-right: 80px;
+}
+
+/* =========================
+   Navbar Header
+========================= */
+html[dir="rtl"] .navbar-header {
+    float: right;
+    display: flex !important;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+html[dir="rtl"] .navbar-brand {
+    float: right !important;
+    margin-left: 0 !important;
+    margin-right: 15px !important;
+}
+
+html[dir="rtl"] .menutoggle {
+    margin-right: 0 !important;
+    margin-left: 20px !important;
+    float: none !important;
+}
+
+/* =========================
+   Header Dropdowns (Notifications, Messages, User Menu)
+========================= */
+html[dir="rtl"] .header-left .dropdown .dropdown-menu {
+    left: 0 !important;
+    right: inherit !important;
+}
+
+/* Also fix for top-right area dropdowns */
+html[dir="rtl"] .top-right .dropdown .dropdown-menu {
+    left: 0 !important;
+    right: inherit !important;
+}
+
+/* Fix user menu dropdown specifically */
+html[dir="rtl"] .user-area .dropdown .user-menu {
+    left: 0 !important;
+    right: inherit !important;
+}
+
+/* =========================
+   User Menu Count Badge RTL
+========================= */
+html[dir="rtl"] .user-menu .nav-link {
+    display: flex;
+    flex-direction: row;
+}
+
+html[dir="rtl"] .user-menu .nav-link .count {
+    margin-right: 8px;
+}
+
+/* =========================
+   Main Menu Items
+========================= */
+html[dir="rtl"] .navbar .navbar-nav li > a {
+    padding-left: 15px;
+    text-align: right;
+}
+
+html[dir="rtl"] .navbar .navbar-nav li > a .menu-icon {
+    float: right;
+    margin-left: 10px;
+    margin-right: 15px;
+    text-align: right;
+}
+
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children,
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-no-children,
+html[dir="rtl"] .navbar .navbar-nav li.active {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+html[dir="rtl"] body.open .navbar .navbar-nav li.menu-item-no-children {
+    padding-right: 0;
+}
+
+/* =========================
+   Dropdown Arrow
+========================= */
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children a:before {
+    right: auto;
+    left: 15px;
+    border-width: 1px;
+    border-color: transparent transparent #607d8b #607d8b;
+}
+
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children a:hover:before {
+    border-color: transparent transparent #03a9f3 #03a9f3;
+}
+
+html[dir="rtl"] body.open .navbar .navbar-nav li.menu-item-has-children a:before {
+    display: none;
+}
+
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children.show a:before {
+    border-color: transparent transparent #607d8b #607d8b;
+    top: 20px;
+    left: 10px;
+    transform: rotate(-45deg);
+    -webkit-transform: rotate(-45deg);
+}
+
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children.show a:hover:before {
+    border-color: transparent transparent #03a9f3 #03a9f3;
+}
+
+/* =========================
+   Submenu
+========================= */
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children .sub-menu {
+  padding: 0 35px 0 0 !important;
+}
+
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children .sub-menu i {
+  float: right !important;
+  position: absolute !important;
+  right: 0 !important;
+  left: auto !important;
+  top: 9px !important;
+}
+
+html[dir="rtl"] .navbar .navbar-nav li.menu-item-has-children .sub-menu a {
+  padding: 2px 30px 2px 0 !important;
+  text-align: right !important;
+}
+
+html[dir="rtl"] .open .sub-menu i {
+  right: 15px !important;
+  left: auto !important;
+}
+html[dir="rtl"]  .navbar .navbar-nav li.menu-item-has-children .sub-menu a .menu-icon {
+    text-align: right;
+}
+
+/* =========================
+   Menu Title
+========================= */
+html[dir="rtl"] .menu-title {
+    text-align: right;
+    padding: 0 15px;
+}
+
+/* =========================
+   Dropdown
+========================= */
+html[dir="rtl"] .dropdown-menu {
+    right: auto;
+    left: 0;
+    text-align: right;
+}
+
+/* =========================
+   Table
+========================= */
+html[dir="rtl"] table,
+html[dir="rtl"] .table th,
+html[dir="rtl"] .table td {
+    text-align: right;
+}
+
+/* =========================
+   Form
+========================= */
+html[dir="rtl"] .form-control {
+    text-align: right;
+}
+
+/* =========================
+   Media
+========================= */
+html[dir="rtl"] .media-left {
+    margin-left: 10px;
+    margin-right: 0;
+}
+
+/* =========================
+   Footer
+========================= */
+html[dir="rtl"] .site-footer .row {
+    direction: rtl;
+}
+
+html[dir="rtl"] .site-footer .text-right {
+    text-align: right !important;
+}
+
+html[dir="rtl"] .site-footer .text-left {
+    text-align: left !important;
+}
