@@ -48,5 +48,5 @@ def validate_iranian_national_code(value: str):
 
 phone_regex = RegexValidator(
     regex=r'^\+989\d{9}$',
-    message=_("شماره موبایل باید با فرمت '+989123456789' وارد شود (۱۳ کاراکتر).")
+    message=_("شماره موبایل باید با فرمت '۹۸۹۱۲۳۴۵۶۷۸۹+' وارد شود (۱۳ کاراکتر).")
 )
