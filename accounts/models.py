@@ -77,6 +77,9 @@ class CustomUser(AbstractUser):
         blank=True,
     )
 
+    # used for Accounting API
+    verified_at = models.DateTimeField(null=True, blank=True, db_column="verifiedAt")
+
     objects = CustomUserManager()
 
     # --- Authentication Configuration ---
@@ -90,3 +93,18 @@ class CustomUser(AbstractUser):
     class Meta:
         verbose_name = _("کاربر")
         verbose_name_plural = _("کاربران")
+
+
+
+class Otp(models.Model):
+    id = models.AutoField(primary_key=True)
+    identifier = models.CharField(max_length=255, db_column="identifier")
+    code = models.IntegerField(db_column="code")
+    secret = models.CharField(max_length=255, db_column="secret")
+    payload = models.TextField(null=True, db_column="payload")
+    created_at = models.DateTimeField(auto_now_add=True, db_column="createdAt")
+    updated_at = models.DateTimeField(auto_now=True, null=True, db_column="updatedAt")
+    deleted_at = models.DateTimeField(null=True, db_column="deletedAt")
+
+    class Meta:
+        db_table = 'otp'

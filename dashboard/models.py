@@ -195,7 +195,7 @@ class WalletTransaction(models.Model):
     transaction_type = models.CharField(
         max_length=20, choices=TransactionType, default=TransactionType.PAYMENT, verbose_name=_("نوع تراکنش")
     )
-    payment_tracking_code = models.CharField(max_length=255, null=True, blank=True, verbose_name=_("کد رهگیری"))
+    payment_tracking_code = models.CharField(max_length=10, null=True, blank=True, verbose_name=_("کد رهگیری"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("تاریخ تراکنش"))
     order = models.ForeignKey(Order, related_name="transactions", on_delete=models.CASCADE, null=True, blank=True, verbose_name=_("سفارش مرتبط"))
     wallet = models.ForeignKey(Wallet, related_name="transactions", on_delete=models.CASCADE, verbose_name=_("کیف پول"))
@@ -203,3 +203,64 @@ class WalletTransaction(models.Model):
     class Meta:
         verbose_name = _("تراکنش مالی")
         verbose_name_plural = _("تراکنش‌های مالی")
+
+
+class Payment(models.Model):
+    id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, db_column="userId")
+    status = models.CharField(max_length=255, db_column="status")
+    created_at = models.DateTimeField(auto_now_add=True, db_column="createdAt")
+    updated_at = models.DateTimeField(auto_now=True, null=True, db_column="updatedAt")
+    deleted_at = models.DateTimeField(null=True, db_column="deletedAt")
+    item_type = models.CharField(max_length=255, db_column="itemType")
+    payment_code = models.CharField(max_length=10, null=True, db_column="paymentCode")
+    item_id = models.IntegerField(db_column="itemId")
+
+    class Meta:
+        db_table = "payment"
+
+class Vm(models.Model):
+    id = models.AutoField(primary_key=True)
+    title = models.CharField(max_length=30, db_column="title")
+    ram = models.IntegerField(db_column="ram")
+    cpu_code = models.IntegerField(db_column="cpuCode")
+    storage = models.IntegerField(db_column="storage")
+    duration = models.IntegerField(db_column="duration")
+    price = models.IntegerField(db_column="price")
+    created_at = models.DateTimeField(auto_now_add=True, db_column="createdAt")
+    updated_at = models.DateTimeField(auto_now=True, null=True, db_column="updatedAt")
+    deleted_at = models.DateTimeField(null=True, db_column="deletedAt")
+    graphic = models.BooleanField(db_column="graphic")
+
+    class Meta:
+        db_table = "vm"
+
+class VmRequest(models.Model):
+    id = models.AutoField(primary_key=True)
+    vm = models.ForeignKey(Vm, on_delete=models.CASCADE, db_column="vmId")
+    user = models.ForeignKey(AUTH_USER_MODEL, on_delete=models.CASCADE, db_column="userId")
+    paid_at = models.DateTimeField(null=True, db_column="paidAt")
+    created_at = models.DateTimeField(auto_now_add=True, db_column="createdAt")
+    updated_at = models.DateTimeField(auto_now=True, null=True, db_column="updatedAt")
+    deleted_at = models.DateTimeField(null=True, db_column="deletedAt")
+    payment_id = models.IntegerField(db_column="paymentId")
+    status = models.CharField(max_length=255, db_column="status")
+
+    class Meta:
+        db_table = "vm_request"
+
+
+class Message(models.Model):
+    id = models.AutoField(primary_key=True)
+    user_id = models.ForeignKey(AUTH_USER_MODEL, on_delete=models.CASCADE, db_column="userId")
+    purchase_id = models.IntegerField(null=True, db_column="purchaseId")
+    title = models.CharField(max_length=100, db_column="title")
+    text = models.TextField(db_column="text")
+    read_at = models.DateTimeField(null=True, db_column="readAt")
+    created_at = models.DateTimeField(auto_now_add=True, db_column="createdAt")
+    updated_at = models.DateTimeField(auto_now=True, null=True, db_column="updatedAt")
+    deleted_at = models.DateTimeField(null=True, db_column="deletedAt")
+
+
+    class Meta:
+        db_table = "message"
