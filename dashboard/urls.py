@@ -1,7 +1,8 @@
-from django.urls import path
-from .views import IndexView, LoginView
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = [
-    path('', IndexView.as_view(), name='index'),
-    path('login', LoginView.as_view(), name='login'),
-]
+from dashboard.views.service import ServiceViewSet
+
+router = DefaultRouter()
+router.register("services", ServiceViewSet, basename="service")
+
+urlpatterns = router.urls

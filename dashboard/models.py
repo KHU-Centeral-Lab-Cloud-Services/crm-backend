@@ -58,6 +58,11 @@ class TimestampMixin(models.Model):
 class Lab(models.Model):
     name = models.CharField(max_length=255, verbose_name=_("نام آزمایشگاه"))
 
+
+    def __str__(self):
+        return self.name
+
+
     class Meta:
         verbose_name = _("آزمایشگاه")
         verbose_name_plural = _("آزمایشگاه‌ها")
@@ -68,6 +73,14 @@ class Service(DescriptionMixin):
     is_deleted = models.BooleanField(default=False, verbose_name=_("حذف شده"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("تاریخ ثبت"))
     lab = models.ForeignKey(Lab, related_name="services", on_delete=models.CASCADE, verbose_name=_("آزمایشگاه"))
+
+    @property
+    def current_price(self):
+        return self.prices.order_by("-id").first()
+
+    @property
+    def current_device(self):
+        return self.devices.order_by("-version").first()
 
     class Meta:
         verbose_name = _("خدمت")
@@ -91,6 +104,8 @@ class ServicePrice(models.Model):
 class ServiceDevice(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("تاریخ ثبت"))
     service = models.ForeignKey(Service, related_name="devices", on_delete=models.CASCADE, verbose_name=_("خدمت"))
+    schema = models.JSONField(null=False)
+    version = models.PositiveSmallIntegerField(default=1)
 
     class Meta:
         verbose_name = _("دستگاه خدمت")

@@ -2,3 +2,7 @@ django~=5.2.0
 mysqlclient
 dotenv
 djangorestframework
+django-filter
+pytest
+pytest-cov
+pytest-django
