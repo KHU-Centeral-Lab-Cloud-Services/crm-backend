@@ -4,3 +4,4 @@ dotenv
 djangorestframework
 django-filter
 gunicorn
+pyjwt

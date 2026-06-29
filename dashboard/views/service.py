@@ -2,6 +2,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from dashboard.models import Service
@@ -14,6 +15,8 @@ from dashboard.validators import validate_schema
 
 
 class ServiceViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated]
+
     filter_backends = [
         DjangoFilterBackend,
         SearchFilter,
