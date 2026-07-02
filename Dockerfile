@@ -31,7 +31,7 @@ RUN pip install --upgrade pip && pip install -r requirements-prod.txt
 
 COPY . .
 
-# RUN python3 manage.py collectstatic --no-input
+RUN python3 manage.py collectstatic --no-input
 
 # Entrypoint
 COPY entrypoint.sh /entrypoint.sh
