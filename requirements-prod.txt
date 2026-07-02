@@ -6,3 +6,4 @@ django-filter
 gunicorn
 pyjwt
 drf-spectacular
+pillow

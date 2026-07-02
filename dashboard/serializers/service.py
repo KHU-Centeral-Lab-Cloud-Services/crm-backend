@@ -22,6 +22,7 @@ class ServiceCreateSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "description",
+            "image",
             "lab",
             "price",
             "schema",
@@ -57,6 +58,7 @@ class ServiceRetrieveSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "description",
+            "image",
             "price",
             "schema",
         )
@@ -78,17 +80,50 @@ class ServiceUpdateSerializer(serializers.ModelSerializer):
         fields = (
             "name",
             "description",
-            "lab",
+            "image",
             "price",
             "schema",
         )
+
+    def validate(self, attrs):
+        instance: Service = self.instance
+
+        if instance is None:
+            return attrs
+
+        if (
+            "name" in attrs
+            and attrs["name"] != instance.name
+            and instance.requests.exists()
+        ):
+            raise serializers.ValidationError({
+                "name": (
+                    "به دلیل وجود درخواست‌های ثبت‌شده، تغییر نام این خدمت مجاز نیست."
+                )
+            })
+
+        return attrs
 
     def update(self, instance: Service, validated_data):
         price = validated_data.pop("price", None)
         schema = validated_data.pop("schema", None)
 
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
+        description = validated_data.get("description")
+        name = validated_data.get("name")
+        image = validated_data.get("image")
+
+        if description is not None:
+            instance.description = description
+
+        if image is not None:
+            instance.image = image
+
+        if (
+            name is not None
+            and name != instance.name
+            and not instance.requests.exists()
+        ):
+            instance.name = name
 
         instance.save()
 
@@ -130,5 +165,3 @@ class ServiceUpdateSerializer(serializers.ModelSerializer):
 
         return instance
 
-class ServiceSubmissionSerializer(serializers.Serializer):
-    data = serializers.JSONField()

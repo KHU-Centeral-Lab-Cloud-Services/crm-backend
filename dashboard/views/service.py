@@ -1,6 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
-from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -9,13 +8,13 @@ from dashboard.models import Service
 from dashboard.serializers.service import (
     ServiceCreateSerializer,
     ServiceRetrieveSerializer,
-    ServiceSubmissionSerializer, ServiceUpdateSerializer,
+    ServiceUpdateSerializer,
 )
-from dashboard.validators import validate_schema
 
 
 class ServiceViewSet(viewsets.ModelViewSet):
-    permission_classes = [IsAuthenticated]
+    # permission_classes = [IsAuthenticated]
+    permission_classes = []
 
     filter_backends = [
         DjangoFilterBackend,
@@ -41,7 +40,6 @@ class ServiceViewSet(viewsets.ModelViewSet):
     serializer_classes = {
         "create": ServiceCreateSerializer,
         "retrieve": ServiceRetrieveSerializer,
-        "submit": ServiceSubmissionSerializer,
         "update": ServiceUpdateSerializer,
         "partial_update": ServiceUpdateSerializer,
     }
@@ -74,41 +72,6 @@ class ServiceViewSet(viewsets.ModelViewSet):
             status=status.HTTP_201_CREATED,
         )
 
-    @action(detail=True, methods=["post"])
-    def submit(self, request, pk=None):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        service = self.get_object()
-
-        device = service.current_device
-
-        if device is None:
-            return Response(
-                {"detail": "No schema configured."},
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
-        errors = validate_schema(
-            device.schema,
-            serializer.validated_data["data"],
-        )
-
-        if errors:
-            return Response(
-                {
-                    "success": False,
-                    "errors": errors,
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        return Response(
-            {
-                "success": True,
-                "schema_version": device.version,
-            }
-        )
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop("partial", False)

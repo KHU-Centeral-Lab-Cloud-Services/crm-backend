@@ -72,6 +72,12 @@ class Service(DescriptionMixin):
     name = models.CharField(max_length=255, verbose_name=_("نام خدمت"))
     is_deleted = models.BooleanField(default=False, verbose_name=_("حذف شده"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("تاریخ ثبت"))
+    image = models.ImageField(
+        upload_to="services/",
+        null=True,
+        blank=True,
+        verbose_name=_("تصویر خدمت"),
+    )
     lab = models.ForeignKey(Lab, related_name="services", on_delete=models.CASCADE, verbose_name=_("آزمایشگاه"))
 
     @property
@@ -81,6 +87,9 @@ class Service(DescriptionMixin):
     @property
     def current_device(self):
         return self.devices.order_by("-version").first()
+
+    def __str__(self):
+        return self.name
 
     class Meta:
         verbose_name = _("خدمت")
@@ -146,7 +155,7 @@ class ServiceRequest(models.Model):
     duration_of_experiment = models.DecimalField(max_digits=4, decimal_places=2, null=True, verbose_name=_("مدت آزمایش"))
     sample_count = models.IntegerField(null=True, blank=True, verbose_name=_("تعداد نمونه"))
     discount = models.DecimalField(max_digits=15, decimal_places=0, null=True, verbose_name=_("مبلغ تخفیف"))
-    base_cost = models.DecimalField(max_digits=15, decimal_places=0, verbose_name=_("هزینه پایه"))
+    base_cost = models.DecimalField(max_digits=15, decimal_places=0, null=True, verbose_name=_("هزینه پایه"))
     additional_cost = models.DecimalField(max_digits=15, decimal_places=0, null=True, verbose_name=_("هزینه مازاد"))
     final_cost = models.DecimalField(max_digits=15, decimal_places=0, null=True, verbose_name=_("مبلغ کل"))
     service = models.ForeignKey(Service, related_name="requests", on_delete=models.CASCADE, verbose_name=_("خدمت"))
