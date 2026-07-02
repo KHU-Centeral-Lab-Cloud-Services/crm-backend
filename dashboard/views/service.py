@@ -8,13 +8,15 @@ from dashboard.models import Service
 from dashboard.serializers.service import (
     ServiceCreateSerializer,
     ServiceRetrieveSerializer,
-    ServiceUpdateSerializer,
+    ServiceUpdateSerializer, ServiceListSerializer,
 )
 
 
 class ServiceViewSet(viewsets.ModelViewSet):
     # permission_classes = [IsAuthenticated]
     permission_classes = []
+    lookup_field = "code"
+    lookup_url_kwarg = "code"
 
     filter_backends = [
         DjangoFilterBackend,
@@ -28,6 +30,7 @@ class ServiceViewSet(viewsets.ModelViewSet):
 
     search_fields = (
         "name",
+        "code"
     )
 
     ordering_fields = (
@@ -38,6 +41,7 @@ class ServiceViewSet(viewsets.ModelViewSet):
     ordering = ("-created_at",)
 
     serializer_classes = {
+        "list": ServiceListSerializer,
         "create": ServiceCreateSerializer,
         "retrieve": ServiceRetrieveSerializer,
         "update": ServiceUpdateSerializer,

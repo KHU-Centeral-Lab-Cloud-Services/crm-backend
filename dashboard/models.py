@@ -1,3 +1,4 @@
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -70,6 +71,12 @@ class Lab(models.Model):
 
 class Service(DescriptionMixin):
     name = models.CharField(max_length=255, verbose_name=_("نام خدمت"))
+    code = models.CharField(max_length=3, unique=True, validators=[
+        RegexValidator(
+            regex=r"^[A-Za-z]{3}$",
+            message="کد خدمت باید دقیقا شامل ۳ حرف بزرگ انگلیسی باشد.",
+        )
+    ], verbose_name=_("کد اختصاری خدمت"))
     is_deleted = models.BooleanField(default=False, verbose_name=_("حذف شده"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("تاریخ ثبت"))
     image = models.ImageField(

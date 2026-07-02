@@ -3,6 +3,16 @@ from rest_framework import serializers
 from dashboard.models import Service, ServicePrice, ServiceDevice
 
 
+def validate_service_code(value):
+    value = value.upper()
+
+    if len(value) != 3 or not value.isalpha():
+        raise serializers.ValidationError(
+            "کد خدمت باید دقیقا شامل ۳ حرف انگلیسی باشد."
+        )
+
+    return value
+
 class ServicePriceSerializer(serializers.ModelSerializer):
     class Meta:
         model = ServicePrice
@@ -19,7 +29,7 @@ class ServiceCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Service
         fields = (
-            "id",
+            "code",
             "name",
             "description",
             "image",
@@ -27,6 +37,9 @@ class ServiceCreateSerializer(serializers.ModelSerializer):
             "price",
             "schema",
         )
+
+    def validate_code(self, value):
+        return validate_service_code(value)
 
     def create(self, validated_data):
         price = validated_data.pop("price")
@@ -51,15 +64,20 @@ class ServiceCreateSerializer(serializers.ModelSerializer):
 class ServiceRetrieveSerializer(serializers.ModelSerializer):
     price = serializers.SerializerMethodField()
     schema = serializers.SerializerMethodField()
+    lab = serializers.CharField(
+        source="lab.name",
+        read_only=True
+    )
 
     class Meta:
         model = Service
         fields = (
-            "id",
+            "code",
             "name",
+            "lab",
+            "price",
             "description",
             "image",
-            "price",
             "schema",
         )
 
@@ -78,6 +96,7 @@ class ServiceUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Service
         fields = (
+            "code",
             "name",
             "description",
             "image",
@@ -85,20 +104,34 @@ class ServiceUpdateSerializer(serializers.ModelSerializer):
             "schema",
         )
 
+    def validate_code(self, value):
+        return validate_service_code(value)
+
     def validate(self, attrs):
         instance: Service = self.instance
 
         if instance is None:
             return attrs
-
+        has_requests = instance.requests.exists()
         if (
             "name" in attrs
             and attrs["name"] != instance.name
-            and instance.requests.exists()
+            and has_requests
         ):
             raise serializers.ValidationError({
                 "name": (
                     "به دلیل وجود درخواست‌های ثبت‌شده، تغییر نام این خدمت مجاز نیست."
+                )
+            })
+
+        if (
+            "code" in attrs
+            and attrs["code"] != instance.code
+            and has_requests
+        ):
+            raise serializers.ValidationError({
+                "code": (
+                    "به دلیل وجود درخواست‌های ثبت‌شده، تغییر کد اختصاری این خدمت مجاز نیست."
                 )
             })
 
@@ -108,22 +141,30 @@ class ServiceUpdateSerializer(serializers.ModelSerializer):
         price = validated_data.pop("price", None)
         schema = validated_data.pop("schema", None)
 
-        description = validated_data.get("description")
         name = validated_data.get("name")
-        image = validated_data.get("image")
+        code = validated_data.get("code")
 
-        if description is not None:
-            instance.description = description
+        if "description" in validated_data:
+            instance.description = validated_data["description"]
 
-        if image is not None:
-            instance.image = image
+        if "image" in validated_data:
+            instance.image = validated_data["image"]
+
+        has_requests = instance.requests.exists()
 
         if (
             name is not None
             and name != instance.name
-            and not instance.requests.exists()
+            and not has_requests
         ):
             instance.name = name
+
+        if (
+            code is not None
+            and code != instance.code
+            and not has_requests
+        ):
+            instance.code = code
 
         instance.save()
 
@@ -165,3 +206,36 @@ class ServiceUpdateSerializer(serializers.ModelSerializer):
 
         return instance
 
+
+
+class ServiceListSerializer(serializers.ModelSerializer):
+    price = serializers.SerializerMethodField()
+
+    lab = serializers.CharField(
+        source="lab.name",
+        read_only=True,
+    )
+
+    url = serializers.HyperlinkedIdentityField(
+        view_name="service-detail",
+        lookup_field="code",
+    )
+
+    class Meta:
+        model = Service
+
+        fields = (
+            "code",
+            "name",
+            "lab",
+            "image",
+            "price",
+            "url",
+        )
+
+    def get_price(self, obj):
+        price = obj.current_price
+        return (
+            ServicePriceSerializer(price).data
+            if price else None
+        )
