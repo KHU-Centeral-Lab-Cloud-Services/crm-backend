@@ -58,10 +58,20 @@ class TimestampMixin(models.Model):
 
 class Lab(models.Model):
     name = models.CharField(max_length=255, verbose_name=_("نام آزمایشگاه"))
+    code = models.CharField(max_length=2, unique=True, null=True, validators=[
+        RegexValidator(
+            regex=r"^[A-Za-z]{2}$",
+            message="کد آزمایشگاه باید دقیقا شامل ۲ حرف بزرگ انگلیسی باشد.",
+        )
+    ], verbose_name=_("کد اختصاری آزمایشگاه"))
+    is_deleted = models.BooleanField(default=False, verbose_name=_("حذف شده"))
 
 
     def __str__(self):
         return self.name
+
+    def has_dependencies(self):
+        return self.services.exists() or self.experts.exists()
 
 
     class Meta:
