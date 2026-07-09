@@ -89,6 +89,7 @@ class Service(DescriptionMixin):
     ], verbose_name=_("کد اختصاری خدمت"))
     is_deleted = models.BooleanField(default=False, verbose_name=_("حذف شده"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("تاریخ ثبت"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("تاریخ ویرایش"))
     image = models.ImageField(
         upload_to="services/",
         null=True,
@@ -96,6 +97,7 @@ class Service(DescriptionMixin):
         verbose_name=_("تصویر خدمت"),
     )
     lab = models.ForeignKey(Lab, related_name="services", on_delete=models.CASCADE, verbose_name=_("آزمایشگاه"))
+    creator = models.ForeignKey(AUTH_USER_MODEL, related_name="services", on_delete=models.CASCADE, verbose_name=_("ایجادکننده"))
 
     @property
     def current_price(self):

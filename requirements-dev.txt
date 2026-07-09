@@ -9,3 +9,4 @@ pytest-django
 pyjwt
 drf-spectacular
 pillow
+jdatetime
