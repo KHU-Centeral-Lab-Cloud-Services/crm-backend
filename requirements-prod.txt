@@ -8,3 +8,4 @@ pyjwt
 drf-spectacular
 pillow
 jdatetime
+django-cors-headers
