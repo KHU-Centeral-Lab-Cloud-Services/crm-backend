@@ -3,6 +3,8 @@ import jdatetime
 from rest_framework import serializers
 
 from dashboard.models import Service, ServicePrice, ServiceDevice, Lab
+from dashboard.serializers.fields.jalali_datetime import JalaliDateTimeField
+from dashboard.serializers.fields.measurement_unit import MeasurementUnitField
 
 
 def validate_service_code(value):
@@ -17,6 +19,7 @@ def validate_service_code(value):
 
 
 class ServicePriceSerializer(serializers.ModelSerializer):
+    measurement_unit = MeasurementUnitField()
     class Meta:
         model = ServicePrice
         fields = (
@@ -210,8 +213,8 @@ class LabExpertServiceUpdateSerializer(ServiceUpdateSerializer):
 class BaseServiceRetrieveSerializer(serializers.ModelSerializer):
     price = serializers.SerializerMethodField()
 
-    created_at = serializers.SerializerMethodField()
-    updated_at = serializers.SerializerMethodField()
+    created_at = JalaliDateTimeField()
+    updated_at = JalaliDateTimeField()
 
     request_count = serializers.IntegerField(read_only=True)
 
@@ -236,17 +239,12 @@ class BaseServiceRetrieveSerializer(serializers.ModelSerializer):
             if price else None
         )
 
-    def get_created_at(self, obj):
-        return jdatetime.datetime.fromgregorian(
-            datetime=obj.created_at
-        ).strftime("%Y/%m/%d %H:%M")
-
-    def get_updated_at(self, obj):
-        return jdatetime.datetime.fromgregorian(
-            datetime=obj.updated_at
-        ).strftime("%Y/%m/%d %H:%M")
-
 class AdminServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
+    device_schema = serializers.SerializerMethodField()
+
+    def get_device_schema(self, obj):
+        device = obj.current_device
+        return device.schema if device else None
 
     class Meta(BaseServiceRetrieveSerializer.Meta):
         fields = (
@@ -254,6 +252,7 @@ class AdminServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
             "name",
             "lab",
             "price",
+            "device_schema",
             "description",
             "image",
             "request_count",
@@ -264,12 +263,18 @@ class AdminServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
         )
 
 class LabExpertServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
+    device_schema = serializers.SerializerMethodField()
+
+    def get_device_schema(self, obj):
+        device = obj.current_device
+        return device.schema if device else None
 
     class Meta(BaseServiceRetrieveSerializer.Meta):
         fields = (
             "code",
             "name",
             "price",
+            "device_schema",
             "description",
             "image",
             "request_count",
@@ -293,7 +298,7 @@ class CustomerServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
 
 class BaseServiceListSerializer(serializers.ModelSerializer):
 
-    created_at = serializers.SerializerMethodField()
+    created_at = JalaliDateTimeField()
 
     request_count = serializers.IntegerField(
         read_only=True,
@@ -318,10 +323,6 @@ class BaseServiceListSerializer(serializers.ModelSerializer):
         model = Service
         fields = ()
 
-    def get_created_at(self, obj):
-        return jdatetime.datetime.fromgregorian(
-            datetime=obj.created_at
-        ).strftime("%Y/%m/%d %H:%M")
 
 class AdminServiceListSerializer(BaseServiceListSerializer):
 
@@ -349,11 +350,20 @@ class LabExpertServiceListSerializer(BaseServiceListSerializer):
         )
 
 class CustomerServiceListSerializer(BaseServiceListSerializer):
-
+    price = serializers.SerializerMethodField()
     class Meta(BaseServiceListSerializer.Meta):
         fields = (
             "name",
             "lab",
             "url",
+            "price"
+        )
+
+
+    def get_price(self, obj):
+        price = obj.current_price
+        return (
+            ServicePriceSerializer(price).data
+            if price else None
         )
 
