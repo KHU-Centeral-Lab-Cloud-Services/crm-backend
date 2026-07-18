@@ -1,6 +1,10 @@
+import jdatetime
+
 from rest_framework import serializers
 
-from dashboard.models import Service, ServicePrice, ServiceDevice
+from dashboard.models import Service, ServicePrice, ServiceDevice, Lab
+from dashboard.serializers.fields.jalali_datetime import JalaliDateTimeField
+from dashboard.serializers.fields.measurement_unit import MeasurementUnitField
 
 
 def validate_service_code(value):
@@ -13,7 +17,9 @@ def validate_service_code(value):
 
     return value
 
+
 class ServicePriceSerializer(serializers.ModelSerializer):
+    measurement_unit = MeasurementUnitField()
     class Meta:
         model = ServicePrice
         fields = (
@@ -25,6 +31,11 @@ class ServicePriceSerializer(serializers.ModelSerializer):
 class ServiceCreateSerializer(serializers.ModelSerializer):
     price = ServicePriceSerializer(write_only=True)
     schema = serializers.JSONField(write_only=True)
+
+    lab = serializers.SlugRelatedField(
+        slug_field="code",
+        queryset=Lab.objects.all(),
+    )
 
     class Meta:
         model = Service
@@ -45,7 +56,10 @@ class ServiceCreateSerializer(serializers.ModelSerializer):
         price = validated_data.pop("price")
         schema = validated_data.pop("schema")
 
-        service = Service.objects.create(**validated_data)
+        service = Service.objects.create(
+            creator=self.context["request"].user,
+            **validated_data,
+        )
 
         ServicePrice.objects.create(
             service=service,
@@ -61,33 +75,17 @@ class ServiceCreateSerializer(serializers.ModelSerializer):
         return service
 
 
-class ServiceRetrieveSerializer(serializers.ModelSerializer):
-    price = serializers.SerializerMethodField()
-    schema = serializers.SerializerMethodField()
-    lab = serializers.CharField(
-        source="lab.name",
-        read_only=True
-    )
-
-    class Meta:
-        model = Service
+class LabExpertServiceCreateSerializer(ServiceCreateSerializer):
+    class Meta(ServiceCreateSerializer.Meta):
         fields = (
             "code",
             "name",
-            "lab",
-            "price",
             "description",
             "image",
+            "price",
             "schema",
         )
 
-    def get_price(self, obj: Service):
-        price = obj.current_price
-        return ServicePriceSerializer(price).data if price else None
-
-    def get_schema(self, obj: Service):
-        device = obj.current_device
-        return device.schema if device else None
 
 class ServiceUpdateSerializer(serializers.ModelSerializer):
     price = ServicePriceSerializer(required=False)
@@ -208,11 +206,111 @@ class ServiceUpdateSerializer(serializers.ModelSerializer):
 
 
 
-class ServiceListSerializer(serializers.ModelSerializer):
+class LabExpertServiceUpdateSerializer(ServiceUpdateSerializer):
+    pass
+
+
+class BaseServiceRetrieveSerializer(serializers.ModelSerializer):
     price = serializers.SerializerMethodField()
+
+    created_at = JalaliDateTimeField()
+    updated_at = JalaliDateTimeField()
+
+    request_count = serializers.IntegerField(read_only=True)
 
     lab = serializers.CharField(
         source="lab.name",
+        read_only=True,
+    )
+
+    creator = serializers.CharField(
+        source="creator.get_full_name",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Service
+        fields = ()
+
+    def get_price(self, obj):
+        price = obj.current_price
+        return (
+            ServicePriceSerializer(price).data
+            if price else None
+        )
+
+class AdminServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
+    device_schema = serializers.SerializerMethodField()
+
+    def get_device_schema(self, obj):
+        device = obj.current_device
+        return device.schema if device else None
+
+    class Meta(BaseServiceRetrieveSerializer.Meta):
+        fields = (
+            "code",
+            "name",
+            "lab",
+            "price",
+            "device_schema",
+            "description",
+            "image",
+            "request_count",
+            "creator",
+            "created_at",
+            "updated_at",
+            "is_deleted",
+        )
+
+class LabExpertServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
+    device_schema = serializers.SerializerMethodField()
+
+    def get_device_schema(self, obj):
+        device = obj.current_device
+        return device.schema if device else None
+
+    class Meta(BaseServiceRetrieveSerializer.Meta):
+        fields = (
+            "code",
+            "name",
+            "price",
+            "device_schema",
+            "description",
+            "image",
+            "request_count",
+            "creator",
+            "created_at",
+            "updated_at",
+            "is_deleted",
+        )
+
+class CustomerServiceRetrieveSerializer(BaseServiceRetrieveSerializer):
+
+    class Meta(BaseServiceRetrieveSerializer.Meta):
+        fields = (
+            "name",
+            "lab",
+            "price",
+            "description",
+            "image",
+        )
+
+
+class BaseServiceListSerializer(serializers.ModelSerializer):
+
+    created_at = JalaliDateTimeField()
+
+    request_count = serializers.IntegerField(
+        read_only=True,
+    )
+
+    lab = serializers.CharField(
+        source="lab.name",
+        read_only=True,
+    )
+
+    creator = serializers.CharField(
+        source="creator.get_full_name",
         read_only=True,
     )
 
@@ -223,15 +321,44 @@ class ServiceListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Service
+        fields = ()
 
+
+class AdminServiceListSerializer(BaseServiceListSerializer):
+
+    class Meta(BaseServiceListSerializer.Meta):
         fields = (
-            "code",
             "name",
             "lab",
-            "image",
-            "price",
+            "request_count",
             "url",
+            "created_at",
+            "is_deleted",
+            "creator",
         )
+
+
+class LabExpertServiceListSerializer(BaseServiceListSerializer):
+
+    class Meta(BaseServiceListSerializer.Meta):
+        fields = (
+            "name",
+            "request_count",
+            "url",
+            "created_at",
+            "creator",
+        )
+
+class CustomerServiceListSerializer(BaseServiceListSerializer):
+    price = serializers.SerializerMethodField()
+    class Meta(BaseServiceListSerializer.Meta):
+        fields = (
+            "name",
+            "lab",
+            "url",
+            "price"
+        )
+
 
     def get_price(self, obj):
         price = obj.current_price
@@ -239,3 +366,4 @@ class ServiceListSerializer(serializers.ModelSerializer):
             ServicePriceSerializer(price).data
             if price else None
         )
+

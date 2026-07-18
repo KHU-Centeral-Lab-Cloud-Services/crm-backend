@@ -90,6 +90,14 @@ class CustomUser(AbstractUser):
     # REQUIRED_FIELDS lists fields prompted when creating a superuser via createsuperuser
     REQUIRED_FIELDS = ['phone_number', 'first_name', 'last_name']
 
+    def get_full_name(self):
+        full_name = super().get_full_name()
+        if full_name.strip():
+            return full_name
+        else:
+            return f"کاربر ({self.national_code})"
+
+
     class Meta:
         verbose_name = _("کاربر")
         verbose_name_plural = _("کاربران")

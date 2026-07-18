@@ -150,24 +150,21 @@ AUTH_USER_MODEL = 'accounts.CustomUser'
 JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
 
 REST_FRAMEWORK = {
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "DEFAULT_PAGINATION_CLASS": "dashboard.pagination.DynamicPageNumberPagination",
     "PAGE_SIZE": 10,
+
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
     ],
-    "DEFAULT_AUTHENTICATION_CLASSES": (
+
+    "DEFAULT_AUTHENTICATION_CLASSES": [
         "accounts.authentication.SharedJWTAuthentication",
-    ),
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-
-    "DEFAULT_VERSIONING_CLASS":
-        "rest_framework.versioning.URLPathVersioning",
-
-    "DEFAULT_VERSION": "v1",
-
-    "ALLOWED_VERSIONS": [
-        "v1",
     ],
+
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
+    "DEFAULT_VERSION": "v1",
+    "ALLOWED_VERSIONS": ["v1"],
 }
 
 SPECTACULAR_SETTINGS = {
