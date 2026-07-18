@@ -36,6 +36,12 @@ class LabViewSet(viewsets.ModelViewSet):
         "code",
     )
 
+    filterset_fields = {
+        'name': ['icontains'],
+        'code': ['iexact'],
+        'experts__user__last_name': ['icontains'],
+    }
+
     serializer_classes = {
         "list": LabListSerializer,
         "create": LabCreateSerializer,
