@@ -65,6 +65,7 @@ class Lab(models.Model):
         )
     ], verbose_name=_("کد اختصاری آزمایشگاه"))
     is_deleted = models.BooleanField(default=False, verbose_name=_("حذف شده"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("ایجاد شده"))
 
 
     def __str__(self):

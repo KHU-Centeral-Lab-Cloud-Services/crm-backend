@@ -18,6 +18,7 @@ class LabCreateSerializer(serializers.ModelSerializer):
         fields = (
             "code",
             "name",
+            "is_deleted",
         )
 
     def validate_code(self, value):
@@ -34,6 +35,8 @@ class LabRetrieveSerializer(serializers.ModelSerializer):
         fields = (
             "code",
             "name",
+            "is_deleted",
+            "created_at",
         )
 
 
@@ -43,6 +46,7 @@ class LabUpdateSerializer(serializers.ModelSerializer):
         fields = (
             "code",
             "name",
+            "is_deleted",
         )
 
     def validate_code(self, value):
@@ -70,4 +74,6 @@ class LabListSerializer(serializers.ModelSerializer):
         fields = (
             "code",
             "name",
+            "is_deleted",
+            "created_at",
         )
