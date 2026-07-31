@@ -25,6 +25,7 @@ urlpatterns = [
     # OpenAPI schema
 
     path('api/<str:version>/', include('dashboard.urls')),
+    path('', include('accounts.urls')),
 ]
 
 

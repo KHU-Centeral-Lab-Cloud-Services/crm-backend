@@ -39,6 +39,7 @@ class CustomUser(AbstractUser):
     phone_number = models.CharField(
         max_length=13,
         unique=True,
+        null=True,
         validators=[phone_regex],
         verbose_name=_("شماره موبایل")
     )

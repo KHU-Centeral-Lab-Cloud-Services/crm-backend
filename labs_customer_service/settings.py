@@ -13,6 +13,7 @@ import datetime
 import os
 from pathlib import Path
 
+from corsheaders.defaults import default_methods, default_headers
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -65,6 +66,17 @@ MIDDLEWARE = [
 # For now
 CORS_ALLOW_ALL_ORIGINS = True
 
+# Allow all standard HTTP methods
+CORS_ALLOW_METHODS = list(default_methods)
+
+# Allow all standard headers plus any custom ones
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    "cache-control",
+    "pragma",
+    "expires",
+    "x-requested-with",
+]
+
 ROOT_URLCONF = 'labs_customer_service.urls'
 
 TEMPLATES = [
@@ -106,15 +118,15 @@ AUTH_PASSWORD_VALIDATORS = [
     # {
     #     'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     # },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
+    # {
+        # 'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+    # },
     # {
     #     'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
     # },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    # {
+        # 'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    # },
 ]
 
 

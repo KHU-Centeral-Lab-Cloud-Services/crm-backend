@@ -150,7 +150,8 @@ class CustomerProfile(models.Model):
     organ_national_id = models.CharField(max_length=11, null=True, blank=True, verbose_name=_("شناسه ملی"))
     student_id = models.CharField(max_length=10, null=True, blank=True, unique=True, verbose_name=_("شماره دانشجویی"))
     user = models.OneToOneField(AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name=_("کاربر"))
-
+    professor_id = models.CharField(max_length=6, null=True, blank=True, verbose_name=_("شماره هیات علمی"))
+    legal_phone_number = models.CharField(max_length=13, null=True, blank=True, verbose_name=_("تلفن شرکت"))
     class Meta:
         verbose_name = _("پروفایل مشتری")
         verbose_name_plural = _("پروفایل‌های مشتریان")
