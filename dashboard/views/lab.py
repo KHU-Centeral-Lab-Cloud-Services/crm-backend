@@ -4,9 +4,9 @@ from rest_framework import status, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.generics import get_object_or_404
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
+from dashboard.filters.lab import LabFilter
 from dashboard.models import Lab
 from dashboard.serializers.lab import (
     LabCreateSerializer,
@@ -35,6 +35,7 @@ class LabViewSet(viewsets.ModelViewSet):
     ordering_fields = (
         "code",
     )
+    filterset_class = LabFilter
 
     serializer_classes = {
         "list": LabListSerializer,
@@ -45,7 +46,7 @@ class LabViewSet(viewsets.ModelViewSet):
     }
 
     def get_queryset(self):
-        return Lab.objects.filter(is_deleted=False)
+        return Lab.objects.all()
 
     # def get_permissions(self):
     #     if self.action in ["list", "retrieve"]:
