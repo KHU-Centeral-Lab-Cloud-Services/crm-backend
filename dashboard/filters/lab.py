@@ -19,6 +19,10 @@ class LabFilter(filters.FilterSet):
         lookup_expr="icontains",
     )
 
+    is_deleted = filters.BooleanFilter(
+        field_name="is_deleted",
+    )
+
     class Meta:
         model = Lab
         fields = []
