@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from dashboard.models import Lab
+from dashboard.models import Lab, LabExpertProfile
+from dashboard.serializers.fields.jalali_datetime import JalaliDateTimeField
 
 
 def validate_lab_code(value):
@@ -12,12 +13,21 @@ def validate_lab_code(value):
     return value
 
 
+class LabExpertProfileSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source="user.get_full_name")
+
+    class Meta:
+        model = LabExpertProfile
+        fields = ("full_name",)
+
+
 class LabCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Lab
         fields = (
             "code",
             "name",
+            "is_deleted",
         )
 
     def validate_code(self, value):
@@ -29,11 +39,17 @@ class LabCreateSerializer(serializers.ModelSerializer):
 
 
 class LabRetrieveSerializer(serializers.ModelSerializer):
+    created_at = JalaliDateTimeField()
+    experts = LabExpertProfileSerializer(read_only=True, many=True)
+
     class Meta:
         model = Lab
         fields = (
             "code",
             "name",
+            "is_deleted",
+            "created_at",
+            "experts",
         )
 
 
@@ -43,6 +59,7 @@ class LabUpdateSerializer(serializers.ModelSerializer):
         fields = (
             "code",
             "name",
+            "is_deleted",
         )
 
     def validate_code(self, value):
@@ -65,9 +82,15 @@ class LabUpdateSerializer(serializers.ModelSerializer):
 
 
 class LabListSerializer(serializers.ModelSerializer):
+    created_at = JalaliDateTimeField()
+    experts = LabExpertProfileSerializer(read_only=True, many=True)
+
     class Meta:
         model = Lab
         fields = (
             "code",
             "name",
+            "is_deleted",
+            "created_at",
+            "experts"
         )
