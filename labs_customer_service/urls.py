@@ -17,13 +17,21 @@ Including another URLconf
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from labs_customer_service import settings
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     # OpenAPI schema
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
 
+    # Swagger UI
+    path(
+        "api/docs/",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui",
+    ),
     path('api/<str:version>/', include('dashboard.urls')),
     path('', include('accounts.urls')),
 ]
